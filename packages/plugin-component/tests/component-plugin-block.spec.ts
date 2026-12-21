@@ -23,6 +23,13 @@ describe('should render html block tags correctly', () => {
 describe('some behaviors of original html block ruler (mainly for coverage purpose)', () => {
   const md = new MarkdownIt({ html: true }).use(componentPlugin);
   describe('those html blocks whose ending tag is not required to be followed with an empty line', () => {
+    test('preserves a blank line inside a list item comment', () => {
+      const source = '- <!--\n\n  ![hidden](ghost.png)\n  -->\n- next';
+      const expected =
+        '<ul>\n<li>\n<!--\n\n![hidden](ghost.png)\n-->\n</li>\n<li>next</li>\n</ul>\n';
+      expect(md.render(source)).toBe(expected);
+    });
+
     test('ending tag in the same line as starting tag', () => {
       const source = '<pre>foobar</pre>';
       const expected = '<pre>foobar</pre>';

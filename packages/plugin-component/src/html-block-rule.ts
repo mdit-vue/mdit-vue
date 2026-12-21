@@ -127,7 +127,10 @@ export const createHtmlBlockRule = (
     // Let's roll down till block end.
     if (!HTML_SEQUENCES[i][1].test(lineText)) {
       for (; nextLine < endLine; nextLine++) {
-        if (state.sCount[nextLine] < state.blkIndent) {
+        if (
+          state.sCount[nextLine] < state.blkIndent &&
+          !state.isEmpty(nextLine)
+        ) {
           break;
         }
 
