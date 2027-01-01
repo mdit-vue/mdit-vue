@@ -42,3 +42,11 @@ test('should render invalid html inline tags correctly', () => {
   const rendered = md.render(source);
   expect(rendered).toBe(expected);
 });
+
+test('should not backtrack exponentially on non-ascii spaces in tags', () => {
+  const md = new MarkdownIt({ html: true }).use(componentPlugin);
+  const source = 'text <b' + ' a=x\u00A0y'.repeat(24) + ' zz=foo=bar>';
+  const start = performance.now();
+  md.render(source);
+  expect(performance.now() - start).toBeLessThan(500);
+});

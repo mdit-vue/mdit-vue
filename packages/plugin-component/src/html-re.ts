@@ -12,11 +12,28 @@ const double_quoted = '"[^"]*"';
 const attr_value =
   '(?:' + unquoted + '|' + single_quoted + '|' + double_quoted + ')';
 
-const attribute = '(?:\\s+' + attr_name + '(?:\\s*=\\s*' + attr_value + ')?)';
+// MODIFIED: Only allow ASCII whitespace between attributes, matching the
+// markdown-it fix for GHSA-j5w4-mvg7-mr9m. `\s` also matches non-ASCII
+// spaces (e.g. U+00A0) which the unquoted value matches too, causing
+// exponential backtracking on unterminated tags.
+const ws = '[ \\t\\n\\r]';
 
-const open_tag = '<[A-Za-z][A-Za-z0-9\\-]*' + attribute + '*\\s*\\/?>';
+const attribute =
+  '(?:' +
+  ws +
+  '+' +
+  attr_name +
+  '(?:' +
+  ws +
+  '*=' +
+  ws +
+  '*' +
+  attr_value +
+  ')?)';
 
-const close_tag = '<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>';
+const open_tag = '<[A-Za-z][A-Za-z0-9\\-]*' + attribute + '*' + ws + '*\\/?>';
+
+const close_tag = '<\\/[A-Za-z][A-Za-z0-9\\-]*' + ws + '*>';
 const comment = '<!---->|<!--(?:-?[^>-])(?:-?[^-])*-->';
 const processing = '<[?][\\s\\S]*?[?]>';
 const declaration = '<![A-Z]+\\s+[^>]*>';
@@ -44,10 +61,16 @@ export const HTML_OPEN_CLOSE_TAG_RE = new RegExp(
 
 // ADDED: To match self-closing HTML tags
 export const HTML_SELF_CLOSING_TAG_RE = new RegExp(
-  '^<[A-Za-z][A-Za-z0-9\\-]*' + attribute + '*\\s*\\/>',
+  '^<[A-Za-z][A-Za-z0-9\\-]*' + attribute + '*' + ws + '*\\/>',
 );
 
 // ADDED: To match open and close HTML tags in the same line
 export const HTML_OPEN_AND_CLOSE_TAG_IN_THE_SAME_LINE_RE = new RegExp(
-  '^<([A-Za-z][A-Za-z0-9\\-]*)' + attribute + '*\\s*>.*<\\/\\1\\s*>',
+  '^<([A-Za-z][A-Za-z0-9\\-]*)' +
+    attribute +
+    '*' +
+    ws +
+    '*>.*<\\/\\1' +
+    ws +
+    '*>',
 );
